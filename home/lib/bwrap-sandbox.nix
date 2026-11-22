@@ -9,6 +9,8 @@
 #   * runtime host-loopback TCP ports from ~/.config/opencode/sandbox-ports
 #   * git metadata read-only; hooks/config/alternates cannot be planted
 #   * fake passwd/group/hosts and masked /proc/cmdline + boot id
+#   * no nix daemon socket; NIX_REMOTE forces store access to fail fast rather
+#     than building a user store in tmpfs $HOME
 { pkgs, lib }:
 let
   inherit (builtins)

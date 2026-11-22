@@ -323,6 +323,10 @@ in
           OPENCODE_DISABLE_AUTOUPDATE = "1";
           OPENCODE_DISABLE_PROJECT_CONFIG = "1";
           UV_CACHE_DIR = "${cacheDir}/uv";
+          # No nix daemon socket inside the sandbox. Force daemon-store mode so
+          # every nix command fails immediately instead of silently falling back
+          # to a user store in the RAM-backed tmpfs $HOME.
+          NIX_REMOTE = "unix:/nix/var/nix/daemon-socket/socket";
           GIT_CONFIG_NOSYSTEM = "1";
           GIT_CONFIG_GLOBAL = "/dev/null";
           GIT_AUTHOR_NAME = "$(git config --global user.name 2>/dev/null || true)";

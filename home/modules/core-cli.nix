@@ -37,9 +37,39 @@ in
 
     home.shell.enableFishIntegration = true;
 
+    programs.fish = {
+      enable = true;
+
+      interactiveShellInit = ''
+        fzf --fish | source
+        set -U fish_expand_tilde 1
+        set -U pure_enable_single_line_prompt true
+        set -U fish_transient_prompt 1
+        set -U pure_truncate_prompt_current_directory_keeps 1
+        set -U sponge_delay 5
+        set -U pure_enable_nixdevshell false
+        alias cd="z"
+        zoxide init fish | source
+      '';
+
+      functions = {
+        fish_greeting = "";
+        new_direnv = ''
+          command echo "use flake" >.envrc
+          command direnv allow .
+        '';
+        hibernate = ''
+          nohup hyprlock >/dev/null 2>&1 &
+          sleep 1
+          systemctl hibernate
+        '';
+        j = "just -g $argv";
+        reload = "source ~/.config/fish/config.fish";
+      };
+    };
+
     programs.direnv = {
       enable = true;
-      silent = true;
       nix-direnv.enable = true;
     };
 

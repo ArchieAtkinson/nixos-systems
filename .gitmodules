@@ -1,3 +1,3 @@
 [submodule "dotfiles"]
 	path = dotfiles
-	url = https://github.com/archieAtkinson/dotfiles
+	url = git@github.com:archieAtkinson/dotfiles.git

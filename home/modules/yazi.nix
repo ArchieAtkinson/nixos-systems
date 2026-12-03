@@ -18,13 +18,6 @@ in
     programs.yazi = {
       enable = true;
       shellWrapperName = "y";
-      settings = {
-        mgr = {
-          show_hidden = true;
-          sort_by = "mtime";
-          sort_reverse = true;
-        };
-      };
     };
   };
 }

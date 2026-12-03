@@ -1,6 +1,6 @@
 host := `hostname`
 
-default: os-switch hm-switch
+default: os-switch hm-switch dotfiles-apply
 
 [working-directory: 'os']
 os-switch *ARGS:
@@ -16,6 +16,10 @@ clean:
 # Initialize submodules on an existing clone (fresh clones: git clone --recurse-submodules)
 dotfiles-init:
     git submodule update --init --recursive
+
+# Apply dotfiles (chezmoi-owned config: opencode, yazi, fish, helix, ...)
+dotfiles-apply: dotfiles-init
+    chezmoi apply
 
 # Pull latest dotfiles, apply them, and stage the gitlink bump for review
 dotfiles-update:

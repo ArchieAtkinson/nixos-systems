@@ -25,39 +25,11 @@ let
     inherit pkgs lib;
   };
 
-  policy = import ../lib/opencode-policy.nix { inherit lib; };
-
-  # The config dir is read-only in the sandbox, so the quota plugin cannot
-  # persist settings at runtime; ship them declaratively instead.
-  quotaSettings = {
-    version = 6;
-    providers.off = [
-      "anthropic"
-      "anthropic-api"
-      "openai"
-      "openrouter"
-      "copilot"
-      "cursor"
-      "commandcode"
-      "alibaba-coding-plan"
-      "alibaba-token-plan"
-      "google-gemini-cli"
-      "google-agy"
-      "zai"
-      "zhipu"
-      "minimax-coding-plan"
-      "minimax-china-coding-plan"
-      "kimi-code-plan-global"
-      "kimi-code-plan-cn"
-      "deepseek"
-      "xai"
-      "xiaomi"
-      "opencode"
-      "ollama-cloud"
-      "custom"
-    ];
-  };
-
+  # Config tree (~/.config/opencode) is chezmoi-owned from the `dotfiles`
+  # submodule (dot_config/opencode/): opencode.json, AGENTS.md, commands/,
+  # skills/, quota settings, and sandbox-ports. Real files, not symlinks,
+  # so they resolve inside the read-only sandbox mount.
+  # The launch guard still requires opencode.json to exist (see below).
   # The PWF plugin handles lifecycle hooks; the skill carries the workflow text.
   planningWithFiles = pkgs.fetchFromGitHub {
     owner = "OthmanAdi";
@@ -107,33 +79,9 @@ in
         "${configDir}/skills/planning-with-files"
     '';
 
-    # advisory only; the sandbox is the boundary.
-    xdg.configFile = {
-      "opencode/opencode.json" = {
-        text = builtins.toJSON policy;
-        force = true;
-      };
-
-      "opencode/AGENTS.md".source = ./opencode-AGENTS.md;
-
-      "opencode/opencode-quota/settings.jsonc" = {
-        text = builtins.toJSON quotaSettings;
-        force = true;
-      };
-
-      # task playbooks; the model loads one when a task matches.
-      "opencode/skills/code-review/SKILL.md".source = ./opencode-skills/code-review/SKILL.md;
-      "opencode/skills/bug-investigation/SKILL.md".source = ./opencode-skills/bug-investigation/SKILL.md;
-      "opencode/skills/nixos-change/SKILL.md".source = ./opencode-skills/nixos-change/SKILL.md;
-      "opencode/skills/embedded-debug/SKILL.md".source = ./opencode-skills/embedded-debug/SKILL.md;
-
-      # reusable invocations for the common workflows.
-      "opencode/commands/review.md".source = ./opencode-commands/review.md;
-      "opencode/commands/investigate.md".source = ./opencode-commands/investigate.md;
-      "opencode/commands/nixos.md".source = ./opencode-commands/nixos.md;
-      "opencode/commands/check.md".source = ./opencode-commands/check.md;
-      "opencode/commands/handoff.md".source = ./opencode-commands/handoff.md;
-    };
+    # Config files are chezmoi-owned; the sandbox mounts configDir read-only,
+    # so the policy must stay in sync with the allowlist in
+    # home/lib/opencode-sandbox.nix (fetch allowlist) by hand.
 
     home.packages = [ wrapped ];
   };

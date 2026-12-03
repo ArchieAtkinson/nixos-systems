@@ -10,8 +10,15 @@ let
   system = pkgs.stdenv.hostPlatform.system;
 
   # postInstall (completions) fails upstream.
-  upstream = inputs.opencode.packages.${system}.opencode.overrideAttrs (_: {
+  upstream = inputs.opencode.packages.${system}.opencode.overrideAttrs (old: {
     postInstall = "";
+    node_modules = old.node_modules.overrideAttrs (nodeModules: {
+      outputHash =
+        if system == "x86_64-linux" then
+          "sha256-At902X9Dxopt9Z2oHelDXwb9mgM9wPpI44UlQApLVYg="
+        else
+          nodeModules.outputHash;
+    });
   });
 
   opencodeSandbox = import ../lib/opencode-sandbox.nix {
@@ -19,6 +26,37 @@ let
   };
 
   policy = import ../lib/opencode-policy.nix { inherit lib; };
+
+  # The config dir is read-only in the sandbox, so the quota plugin cannot
+  # persist settings at runtime; ship them declaratively instead.
+  quotaSettings = {
+    version = 6;
+    providers.off = [
+      "anthropic"
+      "anthropic-api"
+      "openai"
+      "openrouter"
+      "copilot"
+      "cursor"
+      "commandcode"
+      "alibaba-coding-plan"
+      "alibaba-token-plan"
+      "google-gemini-cli"
+      "google-agy"
+      "zai"
+      "zhipu"
+      "minimax-coding-plan"
+      "minimax-china-coding-plan"
+      "kimi-code-plan-global"
+      "kimi-code-plan-cn"
+      "deepseek"
+      "xai"
+      "xiaomi"
+      "opencode"
+      "ollama-cloud"
+      "custom"
+    ];
+  };
 
   # The PWF plugin handles lifecycle hooks; the skill carries the workflow text.
   planningWithFiles = pkgs.fetchFromGitHub {
@@ -77,6 +115,11 @@ in
       };
 
       "opencode/AGENTS.md".source = ./opencode-AGENTS.md;
+
+      "opencode/opencode-quota/settings.jsonc" = {
+        text = builtins.toJSON quotaSettings;
+        force = true;
+      };
 
       # task playbooks; the model loads one when a task matches.
       "opencode/skills/code-review/SKILL.md".source = ./opencode-skills/code-review/SKILL.md;

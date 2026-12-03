@@ -46,6 +46,34 @@
   powerManagement.enable = true;
   powerManagement.powertop.enable = true;
 
+  # Work around the PIXA3854 touchpad wedging after resume: a DesignWare I2C
+  # transfer aborted on a "spurious STOP" leaves i2c-hid unresponsive even
+  # though the device stays enumerated. Rebinding re-runs probe and restores it.
+  # Upstream fix (not yet in 7.2): https://lore.kernel.org/all/20261110154330.78515-2-sarah.maedel@hetzner-cloud.de/
+  # Tracking issue: https://github.com/FrameworkComputer/SoftwareFirmwareIssueTracker/issues/222
+  powerManagement.resumeCommands = ''
+    dev=i2c-PIXA3854:00
+    drv=/sys/bus/i2c/drivers/i2c_hid_acpi
+
+    if [ -e "/sys/bus/i2c/devices/$dev" ] && [ -e "$drv/bind" ]; then
+      echo "pixa-resume: rebinding $dev after resume" > /dev/kmsg || true
+
+      if [ -e "/sys/bus/i2c/devices/$dev/driver" ]; then
+        echo "$dev" > "$drv/unbind" || true
+        for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+          [ -e "/sys/bus/i2c/devices/$dev/driver" ] || break
+          ${pkgs.coreutils}/bin/sleep 0.1
+        done
+      fi
+
+      if echo "$dev" > "$drv/bind"; then
+        echo "pixa-resume: rebind succeeded" > /dev/kmsg || true
+      else
+        echo "pixa-resume: rebind FAILED" > /dev/kmsg || true
+      fi
+    fi
+  '';
+
   hardware.sensor.iio.enable = true;
   services.iio-niri = {
     enable = true;

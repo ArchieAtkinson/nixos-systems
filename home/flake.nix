@@ -60,6 +60,7 @@
             ./modules/lan-mouse.nix
             ./modules/nix-tools.nix
             ./modules/opencode.nix
+            ./modules/chezmoi.nix
           ];
         };
     in

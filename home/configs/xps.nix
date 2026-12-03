@@ -15,6 +15,7 @@
   modules.nix-tools.enable = true;
   modules.fw-dev.enable = true;
   modules.opencode.enable = true;
+  modules.chezmoi.enable = true;
 
   modules.lan-mouse = {
     enable = true;
@@ -45,8 +46,6 @@
     lxsession
     lazydocker
     devcontainer
-    chezmoi
-    age
   ];
 
   programs.home-manager.enable = true;

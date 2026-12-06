@@ -59,6 +59,10 @@
           hostname = "tincan";
           system = "x86_64-linux";
         };
+        cubed = mkSystem {
+          hostname = "cubed";
+          system = "x86_64-linux";
+        };
 
       };
 

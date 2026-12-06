@@ -7,11 +7,18 @@
 {
   modules.common.enable = true;
   modules.gui.enable = true;
-  modules.sops.enable = false;
+  modules.sops.enable = true;
   modules.user.archie = true;
   modules.audio.enable = true;
   modules.virtualisation.enable = true;
+  modules.vpn.proton-vpn = true;
   modules.locale.GB = true;
+  modules.syncthing.enable = true;
+
+  services.jellyfin = {
+    enable = true;
+    openFirewall = true;
+  };
 
   programs.steam = {
     enable = true;

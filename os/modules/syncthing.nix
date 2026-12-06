@@ -14,6 +14,7 @@ let
   peers = {
     xps = "VTFCUO2-DK47Z33-26NK3LQ-OTESVKJ-JBJCYJ6-7XR3QXU-CUSGOPT-764SPQC";
     framework = "QDL6O2M-5VDQY75-IPSIHW4-27LW5UZ-FYUE73F-MHBQTGV-43N5C55-EFO25AN";
+    cubed = "2KKSDJK-ODKPCD3-5WNW5O6-COVYBDL-PJG3V23-6GHVT6S-KIS6QVT-LVJEGQM";
   };
 
   notesDevices = lib.filter (name: name != hostname) (lib.attrNames peers);

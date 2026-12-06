@@ -355,7 +355,7 @@ in
         text = ''
           # fail closed if policy or key is missing.
           if [ ! -f ${policyFile} ]; then
-            printf 'opencode-sandbox: managed policy %s is missing; run `chezmoi apply` first\n' ${policyFile} >&2
+            printf 'opencode-sandbox: managed policy %s is missing; run chezmoi apply first\n' ${policyFile} >&2
             exit 1
           fi
           if [ ! -f ${keyFile} ]; then

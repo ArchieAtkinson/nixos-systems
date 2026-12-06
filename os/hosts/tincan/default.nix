@@ -13,6 +13,7 @@
   modules.virtualisation.enable = true;
   modules.vpn.proton-vpn = true;
   modules.locale.GB = true;
+  modules.power.enable = true;
 
   services.jellyfin = {
     enable = true;

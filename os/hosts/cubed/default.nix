@@ -14,6 +14,7 @@
   modules.vpn.proton-vpn = true;
   modules.locale.GB = true;
   modules.syncthing.enable = true;
+  modules.power.enable = true;
 
   services.jellyfin = {
     enable = true;

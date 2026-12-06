@@ -75,6 +75,11 @@
           config = "xps";
           system = "x86_64-linux";
         };
+
+        cubed = mkConfig {
+          config = "cubed";
+          system = "x86_64-linux";
+        };
       };
 
     };

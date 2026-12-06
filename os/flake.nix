@@ -41,6 +41,7 @@
             ./modules/lid-management.nix
             ./modules/udev-rules.nix
             ./modules/rtl28xx.nix
+            ./modules/power.nix
           ];
         };
 

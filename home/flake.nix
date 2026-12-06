@@ -19,8 +19,6 @@
 
     handy.url = "github:cjpais/Handy";
 
-    opencode.url = "github:anomalyco/opencode/v2.3.2";
-
     lan-mouse.url = "github:feschber/lan-mouse";
   };
 

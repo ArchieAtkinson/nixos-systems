@@ -26,7 +26,7 @@ in
     ];
 
     nixpkgs.config.permittedInsecurePackages = [
-      "segger-jlink-qt4-874"
+      "segger-jlink-qt4-970"
     ];
 
     nixpkgs.config.segger-jlink.acceptLicense = true;

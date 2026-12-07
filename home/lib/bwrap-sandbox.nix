@@ -403,8 +403,13 @@ in
           --ro-bind "$runtime/empty" /proc/cmdline
           --ro-bind "$runtime/empty" /proc/sys/kernel/random/boot_id
           --ro-bind-try /etc/nsswitch.conf /etc/nsswitch.conf
-          --ro-bind-try /etc/ssl/certs /etc/ssl/certs
-          --ro-bind-try /etc/static/ssl /etc/static/ssl
+          # Host /etc/ssl/certs is a symlink into a store path outside the
+          # sandbox closure, so it dangles here. Bind the sandbox's own cacert
+          # under the names tools look for by default; every TLS client then
+          # resolves against a real bundle.
+          --ro-bind ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/ca-bundle.crt
+          --ro-bind ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/ca-certificates.crt
+          --ro-bind ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/cert.pem
           --ro-bind-try /etc/ssl/openssl.cnf /etc/ssl/openssl.cnf
           --ro-bind-try /etc/pki /etc/pki
           --ro-bind-try /etc/localtime /etc/localtime
@@ -428,7 +433,20 @@ in
           --setenv TERMINFO_DIRS "/run/current-system/sw/share/terminfo"
           --setenv TMPDIR /tmp
           --setenv PATH ${dquote "${prefixPath}$PATH:${restPath}"}
+          # --clearenv drops the host trust-store pointers, so point every TLS
+          # stack at the cacert bound above.
+          --setenv SSL_CERT_FILE ${dquote "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"}
+          --setenv NIX_SSL_CERT_FILE ${dquote "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"}
+          --setenv GIT_SSL_CAINFO ${dquote "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"}
+          --setenv CURL_CA_BUNDLE ${dquote "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"}
+          --setenv REQUESTS_CA_BUNDLE ${dquote "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"}
+          --setenv NODE_EXTRA_CA_CERTS ${dquote "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"}
         )
+
+        # Keep the host timezone when set; tools otherwise fall back to UTC.
+        if [ -n "''${TZ:-}" ]; then
+          args+=(--setenv TZ "$TZ")
+        fi
 
         ${envArgs}
         ${secretArgs}

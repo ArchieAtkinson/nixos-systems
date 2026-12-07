@@ -20,6 +20,9 @@ let
     text = ''
       SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*|ttyS[0-9]*|ttyAMA[0-9]*", MODE="0660", GROUP="dialout", TAG+="uaccess", RUN+="${pkgs.acl}/bin/setfacl -m u:archie:rw $env{DEVNAME}"
       SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", MODE="0660", TAG+="uaccess", RUN+="${pkgs.acl}/bin/setfacl -m u:archie:rw $env{DEVNAME}"
+      # usbtmc nodes are class "usbmisc" (KERNEL usbtmc[0-9]*) on current kernels;
+      # older kernels exposed a "usbtmc" class, so match both.
+      SUBSYSTEM=="usbmisc|usbtmc", KERNEL=="usbtmc[0-9]*", MODE="0660", GROUP="users", TAG+="uaccess", RUN+="${pkgs.acl}/bin/setfacl -m u:archie:rw $env{DEVNAME}"
     '';
   };
 in

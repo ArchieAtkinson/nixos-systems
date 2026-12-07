@@ -106,7 +106,7 @@ in
       squidTemplate = pkgs.writeText "ai-sandbox-squid.conf" (squidConfig allowedDomains);
 
       deviceArgs = ''
-        for pattern in /dev/ttyUSB* /dev/ttyACM* /dev/ttyS* /dev/ttyAMA*; do
+        for pattern in /dev/ttyUSB* /dev/ttyACM* /dev/ttyS* /dev/ttyAMA* /dev/usbtmc*; do
           for dev in $pattern; do
             [ -e "$dev" ] && args+=(--dev-bind-try "$dev" "$dev")
           done

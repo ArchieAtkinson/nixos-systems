@@ -35,12 +35,18 @@ in
       marksman
     ];
 
-    home.shell.enableFishIntegration = true;
+    # Fish is configured from the chezmoi dotfiles (dotfiles/dot_config/fish),
+    # not Home Manager. `programs.fish` always writes
+    # ~/.config/fish/config.fish, which would clobber the chezmoi-managed file,
+    # so fish itself is installed above and configured from the dotfiles repo.
+    # The direnv hook and yazi `y` wrapper live there too, which is why the
+    # per-program `enableFishIntegration` options are disabled.
 
     programs.direnv = {
       enable = true;
       silent = true;
       nix-direnv.enable = true;
+      enableFishIntegration = false;
     };
 
   };

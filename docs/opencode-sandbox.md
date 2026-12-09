@@ -40,8 +40,8 @@ environment. Keep the fetch allowlist in the policy in sync with
   target is always `127.0.0.1:<port>`.
 - **Devices** — every USB and serial node present at launch is visible:
   `/dev/bus/usb`, `/dev/serial`, `/dev/ttyUSB*`, `/dev/ttyACM*`, `/dev/ttyS*`,
-  and `/dev/ttyAMA*`. `/sys` is mounted read-only so libusb can enumerate USB
-  devices; there is no udev inside the sandbox. Block devices (`/dev/sd*`,
+  `/dev/ttyAMA*`, and `/dev/usbtmc*`. `/sys` is mounted read-only so libusb can
+  enumerate USB devices; there is no udev inside the sandbox. Block devices (`/dev/sd*`,
   `/dev/nvme*`, `/dev/mmcblk*`), input devices, DRM, video, and KVM are not
   bound.
 - **Hotplug** — not supported. A device plugged in after launch requires

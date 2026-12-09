@@ -16,7 +16,10 @@ in
 
   config = lib.mkIf cfg.enable {
 
-    nix.settings.experimental-features = ["nix-command" "flakes"];
+    nix.settings.experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
     nixpkgs.config.allowUnfree = true;
     programs.command-not-found.enable = false;
     security.polkit.enable = true;

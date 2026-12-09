@@ -17,19 +17,18 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
       kicad
-      nrfconnect
       nrf-udev
       sdrpp
-      segger-jlink
       minicom
       popsicle
     ];
 
-    nixpkgs.config.permittedInsecurePackages = [
-      "segger-jlink-qt4-874"
-    ];
-
-    nixpkgs.config.segger-jlink.acceptLicense = true;
+    # Temporarily removed until the J-Link source download works again with
+    # curl >= 8.23 (fetchurl resume + POST). Restore nrfconnect and
+    # segger-jlink together with:
+    #   nixpkgs.config.permittedInsecurePackages = [ "segger-jlink-qt4-970" ];
+    #   nixpkgs.config.segger-jlink.acceptLicense = true;
+    # https://github.com/NixOS/nixpkgs/issues/580434
 
   };
 }

@@ -18,6 +18,8 @@ in
     programs.yazi = {
       enable = true;
       shellWrapperName = "y";
+      # The `y` wrapper is provided by the chezmoi fish config.
+      enableFishIntegration = false;
     };
   };
 }

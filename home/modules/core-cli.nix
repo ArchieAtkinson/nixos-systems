@@ -24,6 +24,7 @@ in
       fishPlugins.sponge
       helix
       wl-clipboard-rs # Required for Helix
+      glow
       lazygit
       zellij
       typos-lsp

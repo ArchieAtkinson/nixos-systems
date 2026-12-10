@@ -6,6 +6,7 @@
 }:
 
 let
+  local = pkgs.callPackage ./../pkgs { inherit (pkgs) lib; };
   cfg = config.modules.core-gui;
 in
 {
@@ -25,6 +26,7 @@ in
       hyprlock
       ghostty
       swayidle
+      local.df
     ];
   };
 }

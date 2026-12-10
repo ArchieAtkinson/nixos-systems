@@ -16,6 +16,8 @@ in
 
   config = lib.mkIf cfg.enable {
 
+    programs.nix-index-database.comma.enable = true;
+
     home.packages = with pkgs; [
       nixfmt
       nixd

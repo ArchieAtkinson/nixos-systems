@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nix-index-database.url = "github:nix-community/nix-index-database";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -49,6 +50,7 @@
 
           extraSpecialArgs = { inherit inputs; };
           modules = [
+            inputs.nix-index-database.homeModules.nix-index
             zen-browser.homeModules.beta
             ./configs/${config}.nix
             ./modules/yazi.nix

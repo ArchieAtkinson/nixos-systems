@@ -3,6 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Zellij only: updated independently of the main nixpkgs pin so a new
+    # release (or a fix like #5942) can be picked up on its own schedule.
+    nixpkgs-zellij.url = "github:nixos/nixpkgs/nixos-unstable";
     nix-index-database.url = "github:nix-community/nix-index-database";
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -18,8 +21,6 @@
       };
     };
 
-    handy.url = "github:cjpais/Handy";
-
     lan-mouse.url = "github:feschber/lan-mouse";
   };
 
@@ -33,19 +34,25 @@
   outputs =
     {
       nixpkgs,
+      nixpkgs-zellij,
       home-manager,
       nix-yazi-flavors,
       zen-browser,
-      handy,
       ...
     }@inputs:
     let
       mkConfig =
         { config, system }:
+        let
+          zellijPkgs = import nixpkgs-zellij { inherit system; };
+        in
         home-manager.lib.homeManagerConfiguration {
           pkgs = import nixpkgs {
             inherit system;
-            overlays = [ nix-yazi-flavors.overlay ];
+            overlays = [
+              nix-yazi-flavors.overlay
+              (_final: _prev: { zellij = zellijPkgs.zellij; })
+            ];
           };
 
           extraSpecialArgs = { inherit inputs; };

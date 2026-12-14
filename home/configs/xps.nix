@@ -1,6 +1,5 @@
 {
   pkgs,
-  inputs,
   lib,
   ...
 }:
@@ -28,7 +27,7 @@
   };
 
   home.packages = with pkgs; [
-    inputs.handy.packages.${pkgs.stdenv.hostPlatform.system}.default
+    handy
     usbutils
     bluetui
     xournalpp

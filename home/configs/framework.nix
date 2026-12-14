@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  inputs,
   ...
 }:
 {
@@ -27,7 +26,7 @@
   };
 
   home.packages = with pkgs; [
-    inputs.handy.packages.${pkgs.stdenv.hostPlatform.system}.default
+    handy
     wtype
     kicad
     usbutils

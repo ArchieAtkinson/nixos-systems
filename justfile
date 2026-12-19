@@ -27,3 +27,7 @@ dotfiles-update:
     chezmoi apply
     git add dotfiles
     echo "Review with: git diff --cached dotfiles && git commit"
+
+# One-time migration to per-host sops keys (see scripts/sops-migrate.sh)
+sops-migrate:
+    nix shell nixpkgs#age nixpkgs#sops nixpkgs#python3 -c bash scripts/sops-migrate.sh

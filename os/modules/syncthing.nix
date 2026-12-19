@@ -26,8 +26,13 @@ in
 
   config = lib.mkIf cfg.enable {
     # Per-host identity lives in sops so the device ID survives reinstalls.
-    sops.secrets."syncthing_key_${hostname}" = { };
-    sops.secrets."syncthing_cert_${hostname}" = { };
+    # Kept in a host-scoped file encrypted only to this host's key + admin.
+    sops.secrets."syncthing_key_${hostname}" = {
+      sopsFile = ./. + "/resources/hosts/${hostname}.yaml";
+    };
+    sops.secrets."syncthing_cert_${hostname}" = {
+      sopsFile = ./. + "/resources/hosts/${hostname}.yaml";
+    };
 
     services.syncthing = {
       enable = true;

@@ -61,6 +61,9 @@ let
       "q8_0"
       # Apply the model's chat template for the OpenAI API.
       "--jinja"
+      # Qwen3 thinks by default, which slows every turn; keep answers direct.
+      "--chat-template-kwargs"
+      ''{"enable_thinking":false}''
     ]
     ++ cfg.extraArgs;
 in

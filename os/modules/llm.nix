@@ -31,6 +31,38 @@ let
 
   # Vulkan backend for the RX 6700 (RDNA2); avoids ROCm/HIP setup.
   llama-cpp = pkgs.llama-cpp.override { vulkanSupport = true; };
+
+  serverArgs =
+    (
+      if cfg.modelPath == null then
+        [
+          "-hf"
+          model.hf
+        ]
+      else
+        [
+          "-m"
+          (toString cfg.modelPath)
+        ]
+    )
+    ++ [
+      "--host"
+      cfg.host
+      "--port"
+      (toString cfg.port)
+      "-ngl"
+      "99"
+      "--ctx-size"
+      (toString model.ctxSize)
+      # Quantise KV cache to fit larger contexts in 12 GiB VRAM.
+      "--cache-type-k"
+      "q8_0"
+      "--cache-type-v"
+      "q8_0"
+      # Apply the model's chat template for the OpenAI API.
+      "--jinja"
+    ]
+    ++ cfg.extraArgs;
 in
 {
   options.modules.llm = {
@@ -93,40 +125,7 @@ in
         # First run downloads several GB from Hugging Face.
         TimeoutStartSec = "30min";
 
-        ExecStart =
-          [
-            "${llama-cpp}/bin/llama-server"
-          ]
-          ++ (
-            if cfg.modelPath == null then
-              [
-                "-hf"
-                model.hf
-              ]
-            else
-              [
-                "-m"
-                (toString cfg.modelPath)
-              ]
-          )
-          ++ [
-            "--host"
-            cfg.host
-            "--port"
-            (toString cfg.port)
-            "-ngl"
-            "99"
-            "--ctx-size"
-            (toString model.ctxSize)
-            # Quantise KV cache to fit larger contexts in 12 GiB VRAM.
-            "--cache-type-k"
-            "q8_0"
-            "--cache-type-v"
-            "q8_0"
-            # Apply the model's chat template for the OpenAI API.
-            "--jinja"
-          ]
-          ++ cfg.extraArgs;
+        ExecStart = escapeShellArgs ([ "${llama-cpp}/bin/llama-server" ] ++ serverArgs);
       };
     };
   };

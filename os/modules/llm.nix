@@ -14,7 +14,7 @@ let
   # first start (cached under /var/cache/llama).
   presets = {
     qwen3-8b = {
-      hf = "ggml-org/Qwen3-8B-GGUF:Q4_K_M";
+      hf = "Qwen/Qwen3-8B-GGUF:Q4_K_M";
       ctxSize = 32768;
     };
     gemma3-12b = {
@@ -118,8 +118,12 @@ in
           "render"
           "video"
         ];
-        # Model downloads and the KV cache live in /var/cache/llama.
-        Environment = [ "LLAMA_CACHE=/var/cache/llama" ];
+        # Model downloads, Mesa shader cache and the KV cache live in /var/cache/llama.
+        Environment = [
+          "LLAMA_CACHE=/var/cache/llama"
+          "XDG_CACHE_HOME=/var/cache/llama"
+          "HOME=/var/cache/llama"
+        ];
         Restart = "on-failure";
         RestartSec = 10;
         # First run downloads several GB from Hugging Face.

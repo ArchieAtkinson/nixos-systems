@@ -1,0 +1,133 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+with lib;
+
+let
+  cfg = config.modules.llm;
+
+  # Curated GGUF presets; each pulls a single quantisation from Hugging Face on
+  # first start (cached under /var/cache/llama).
+  presets = {
+    qwen3-8b = {
+      hf = "ggml-org/Qwen3-8B-GGUF:Q4_K_M";
+      ctxSize = 32768;
+    };
+    gemma3-12b = {
+      hf = "ggml-org/gemma-3-12b-it-GGUF:Q4_K_M";
+      ctxSize = 32768;
+    };
+    "qwen2.5-coder-7b" = {
+      hf = "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M";
+      ctxSize = 32768;
+    };
+  };
+
+  model = presets.${cfg.model};
+
+  # Vulkan backend for the RX 6700 (RDNA2); avoids ROCm/HIP setup.
+  llama-cpp = pkgs.llama-cpp.override { vulkanSupport = true; };
+in
+{
+  options.modules.llm = {
+    enable = mkEnableOption "Enable local LLM inference server (llama.cpp)";
+
+    model = mkOption {
+      type = types.enum (attrNames presets);
+      default = "qwen3-8b";
+      description = "Preset GGUF model to serve.";
+    };
+
+    port = mkOption {
+      type = types.port;
+      default = 8080;
+      description = "HTTP port for the OpenAI-compatible API.";
+    };
+
+    host = mkOption {
+      type = types.str;
+      default = "127.0.0.1";
+      description = "Listen address; loopback by default, firewall is not opened.";
+    };
+
+    extraArgs = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = "Extra arguments appended to llama-server ExecStart.";
+    };
+
+    modelPath = mkOption {
+      type = types.nullOr (types.either types.path types.str);
+      default = null;
+      description = "Local .gguf path; when set, skips the Hugging Face download.";
+    };
+  };
+
+  config = mkIf cfg.enable {
+    environment.systemPackages = with pkgs; [
+      vulkan-tools
+    ];
+
+    systemd.services.llama-server = {
+      description = "llama.cpp local LLM server";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      wantedBy = [ "multi-user.target" ];
+
+      serviceConfig = {
+        DynamicUser = true;
+        StateDirectory = "llama";
+        CacheDirectory = "llama";
+        SupplementaryGroups = [
+          "render"
+          "video"
+        ];
+        # Model downloads and the KV cache live in /var/cache/llama.
+        Environment = [ "LLAMA_CACHE=/var/cache/llama" ];
+        Restart = "on-failure";
+        RestartSec = 10;
+        # First run downloads several GB from Hugging Face.
+        TimeoutStartSec = "30min";
+
+        ExecStart =
+          [
+            "${llama-cpp}/bin/llama-server"
+          ]
+          ++ (
+            if cfg.modelPath == null then
+              [
+                "-hf"
+                model.hf
+              ]
+            else
+              [
+                "-m"
+                (toString cfg.modelPath)
+              ]
+          )
+          ++ [
+            "--host"
+            cfg.host
+            "--port"
+            (toString cfg.port)
+            "-ngl"
+            "99"
+            "--ctx-size"
+            (toString model.ctxSize)
+            # Quantise KV cache to fit larger contexts in 12 GiB VRAM.
+            "--cache-type-k"
+            "q8_0"
+            "--cache-type-v"
+            "q8_0"
+            # Apply the model's chat template for the OpenAI API.
+            "--jinja"
+          ]
+          ++ cfg.extraArgs;
+      };
+    };
+  };
+}

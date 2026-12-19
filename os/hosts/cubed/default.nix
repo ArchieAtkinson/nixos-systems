@@ -16,7 +16,7 @@
   modules.syncthing.enable = true;
   modules.power.enable = true;
   modules.llm.enable = true;
-  modules.llm.model = "qwen3-8b";
+  modules.llm.model = "qwen3-coder-30b";
 
   services.jellyfin = {
     enable = true;

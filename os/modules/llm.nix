@@ -25,6 +25,14 @@ let
       hf = "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M";
       ctxSize = 32768;
     };
+    qwen3-coder-30b = {
+      hf = "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:Q4_K_M";
+      ctxSize = 65536;
+      # 48-layer MoE (128 experts, 8 active): keep 32 layers' routed experts
+      # in system RAM and put attention, KV cache and the other 16 expert
+      # layers on the GPU. 64k of q8_0 KV is ~3.2 GiB.
+      nCpuMoe = 32;
+    };
   };
 
   model = presets.${cfg.model};
@@ -50,6 +58,7 @@ let
       cfg.host
       "--port"
       (toString cfg.port)
+      # Keep non-expert tensors on the GPU; MoE presets use --n-cpu-moe below.
       "-ngl"
       "99"
       "--ctx-size"
@@ -64,6 +73,10 @@ let
       # Qwen3 thinks by default, which slows every turn; keep answers direct.
       "--chat-template-kwargs"
       ''{"enable_thinking":false}''
+    ]
+    ++ optionals ((model.nCpuMoe or null) != null) [
+      "--n-cpu-moe"
+      (toString model.nCpuMoe)
     ]
     ++ cfg.extraArgs;
 in

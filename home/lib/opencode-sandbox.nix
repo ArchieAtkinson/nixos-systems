@@ -279,6 +279,52 @@ let
           --add-flags "--norc" --add-flags "--noprofile"
         ln -s bash $out/bin/sh
       '';
+
+  # Fail-closed launch checks for the CLI wrapper.
+  policyChecks =
+    policyFile: keyFile:
+    ''
+      # fail closed if policy or key is missing.
+      if [ ! -f ${policyFile} ]; then
+        printf 'opencode-sandbox: managed policy %s is missing; run chezmoi apply first\n' ${policyFile} >&2
+        exit 1
+      fi
+      if [ ! -f ${keyFile} ]; then
+        printf 'opencode-sandbox: Go API key %s is missing; run os switch first\n' ${keyFile} >&2
+        exit 1
+      fi
+
+      # fail closed on invalid JSON or missing managed rules.
+      if ! jq -e . ${policyFile} >/dev/null 2>&1; then
+        printf 'opencode-sandbox: managed policy %s is not valid JSON; refusing to launch\n' ${policyFile} >&2
+        exit 1
+      fi
+      if ! grep -q 'provider\.use' ${policyFile} \
+        || ! grep -q 'opencode-go' ${policyFile} \
+        || ! grep -q 'webfetch' ${policyFile}; then
+        printf 'opencode-sandbox: managed policy %s lacks the expected rules; refusing to launch\n' ${policyFile} >&2
+        exit 1
+      fi
+    '';
+
+  managedEnv =
+    { policyFile, cacheDir }:
+    {
+      OPENCODE_CONFIG_CONTENT = "$(cat ${policyFile})";
+      OPENCODE_DISABLE_AUTOUPDATE = "1";
+      OPENCODE_DISABLE_PROJECT_CONFIG = "1";
+      UV_CACHE_DIR = "${cacheDir}/uv";
+      # No nix daemon socket inside the sandbox. Force daemon-store mode so
+      # every nix command fails immediately instead of silently falling back
+      # to a user store in the RAM-backed tmpfs $HOME.
+      NIX_REMOTE = "unix:/nix/var/nix/daemon-socket/socket";
+      GIT_CONFIG_NOSYSTEM = "1";
+      GIT_CONFIG_GLOBAL = "/dev/null";
+      GIT_AUTHOR_NAME = "$(git config --global user.name 2>/dev/null || true)";
+      GIT_AUTHOR_EMAIL = "$(git config --global user.email 2>/dev/null || true)";
+      GIT_COMMITTER_NAME = "$(git config --global user.name 2>/dev/null || true)";
+      GIT_COMMITTER_EMAIL = "$(git config --global user.email 2>/dev/null || true)";
+    };
 in
 {
   mkOpencodeSandbox =
@@ -318,22 +364,7 @@ in
         roDirs = [ configDir ];
 
         # Expanded on the host at launch; secrets never enter the store.
-        env = {
-          OPENCODE_CONFIG_CONTENT = "$(cat ${policyFile})";
-          OPENCODE_DISABLE_AUTOUPDATE = "1";
-          OPENCODE_DISABLE_PROJECT_CONFIG = "1";
-          UV_CACHE_DIR = "${cacheDir}/uv";
-          # No nix daemon socket inside the sandbox. Force daemon-store mode so
-          # every nix command fails immediately instead of silently falling back
-          # to a user store in the RAM-backed tmpfs $HOME.
-          NIX_REMOTE = "unix:/nix/var/nix/daemon-socket/socket";
-          GIT_CONFIG_NOSYSTEM = "1";
-          GIT_CONFIG_GLOBAL = "/dev/null";
-          GIT_AUTHOR_NAME = "$(git config --global user.name 2>/dev/null || true)";
-          GIT_AUTHOR_EMAIL = "$(git config --global user.email 2>/dev/null || true)";
-          GIT_COMMITTER_NAME = "$(git config --global user.name 2>/dev/null || true)";
-          GIT_COMMITTER_EMAIL = "$(git config --global user.email 2>/dev/null || true)";
-        };
+        env = managedEnv { inherit policyFile cacheDir; };
 
         # Bound through a file and exported by the relay, so the key does not
         # appear in bwrap's argv (/proc/1/cmdline).
@@ -353,27 +384,7 @@ in
           pkgs.jq
         ];
         text = ''
-          # fail closed if policy or key is missing.
-          if [ ! -f ${policyFile} ]; then
-            printf 'opencode-sandbox: managed policy %s is missing; run chezmoi apply first\n' ${policyFile} >&2
-            exit 1
-          fi
-          if [ ! -f ${keyFile} ]; then
-            printf 'opencode-sandbox: Go API key %s is missing; run os switch first\n' ${keyFile} >&2
-            exit 1
-          fi
-
-          # fail closed on invalid JSON or missing managed rules.
-          if ! jq -e . ${policyFile} >/dev/null 2>&1; then
-            printf 'opencode-sandbox: managed policy %s is not valid JSON; refusing to launch\n' ${policyFile} >&2
-            exit 1
-          fi
-          if ! grep -q 'provider\.use' ${policyFile} \
-            || ! grep -q 'opencode-go' ${policyFile} \
-            || ! grep -q 'webfetch' ${policyFile}; then
-            printf 'opencode-sandbox: managed policy %s lacks the expected rules; refusing to launch\n' ${policyFile} >&2
-            exit 1
-          fi
+          ${policyChecks policyFile keyFile}
 
           # reject forbidden flags.
           hostname_value=""

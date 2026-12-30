@@ -2,13 +2,17 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 
 let
-  # opencode is packaged in nixpkgs now, so no fork pin or hand-maintained
-  # node_modules hash is needed.
-  upstream = pkgs.opencode;
+  system = pkgs.stdenv.hostPlatform.system;
+
+  # postInstall (completions) fails upstream.
+  upstream = inputs.opencode.packages.${system}.opencode.overrideAttrs (_old: {
+    postInstall = "";
+  });
 
   opencodeSandbox = import ../lib/opencode-sandbox.nix {
     inherit pkgs lib;

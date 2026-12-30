@@ -8,6 +8,7 @@ let
 in
 {
   modules.common.enable = true;
+  modules.nix-build-hub.client = true;
   modules.gui.enable = true;
   modules.xremap.enable = true;
   modules.sops.enable = true;

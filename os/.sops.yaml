@@ -11,6 +11,15 @@ creation_rules:
   - path_regex: resources/hosts/cubed\.yaml$
     age: >-
       age10fntuxd7lj6mjc9wf207fxaxmevap5ep6nhy4pxy07ht4vkdcscsw2j46z,age19l40ac60yjfvqa3dpjhjv62wy7vm7jtzvld932vx0k5qxcvj9pjq3l734n
+  - path_regex: resources/hosts/cubed-build\.yaml$
+    age: >-
+      age10fntuxd7lj6mjc9wf207fxaxmevap5ep6nhy4pxy07ht4vkdcscsw2j46z,age19l40ac60yjfvqa3dpjhjv62wy7vm7jtzvld932vx0k5qxcvj9pjq3l734n
+  - path_regex: resources/hosts/xps-build\.yaml$
+    age: >-
+      age10fntuxd7lj6mjc9wf207fxaxmevap5ep6nhy4pxy07ht4vkdcscsw2j46z,age16umchusepesnueyxjxt64qry76t8whgjg6ls7skumx3pshk2cd4q5e2pvw
+  - path_regex: resources/hosts/framework-build\.yaml$
+    age: >-
+      age10fntuxd7lj6mjc9wf207fxaxmevap5ep6nhy4pxy07ht4vkdcscsw2j46z,age10rca2yygu493qdzdrey78perfkc2pq54jztyec955hjwl7495p5qnp2xz9
   - path_regex: resources/hosts/tincan\.yaml$
     age: >-
       age10fntuxd7lj6mjc9wf207fxaxmevap5ep6nhy4pxy07ht4vkdcscsw2j46z,age1c6cky0x8wqxsfq3ewfw4gam5mm4r5e0c7pur0eazw4pd7ell7dfsv38l3r

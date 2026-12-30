@@ -36,6 +36,7 @@
             ./modules/audio.nix
             ./modules/gui.nix
             ./modules/common.nix
+            ./modules/nix-build-hub.nix
             ./modules/xremap.nix
             ./modules/sops.nix
             ./modules/lid-management.nix

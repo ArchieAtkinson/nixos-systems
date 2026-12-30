@@ -6,6 +6,7 @@
 }:
 {
   modules.common.enable = true;
+  modules.nix-build-hub.hub = true;
   modules.gui.enable = true;
   modules.sops.enable = true;
   modules.user.archie = true;

@@ -21,7 +21,7 @@
       {
         position = "left";
         hostname = "cubed";
-        ips = [ "192.168.0.21" ];
+        ips = [ "192.168.0.67" ];
       }
     ];
   };

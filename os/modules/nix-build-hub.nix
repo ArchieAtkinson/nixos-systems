@@ -44,6 +44,8 @@ in
 
       services.nix-serve = {
         enable = true;
+        # Perl nix-serve 0.2 is broken (missing Nix::Config); use the Rust port.
+        package = pkgs.nix-serve-ng;
         port = cachePort;
         openFirewall = true;
         secretKeyFile = config.sops.secrets.nix_cache_key.path;
@@ -58,6 +60,10 @@ in
       sops.secrets.nix_builder_key = {
         sopsFile = ./resources/hosts/${hostname}-build.yaml;
       };
+
+      # VPN DNS replaces the router resolver, so cubed's LAN hostname is not
+      # resolvable here. Keep in sync with cubed's IP in home/configs/framework.nix.
+      networking.extraHosts = "192.168.0.67 cubed";
 
       nix.distributedBuilds = true;
       # Send every build to the hub; override locally with --max-jobs auto if

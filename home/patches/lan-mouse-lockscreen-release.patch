@@ -1,0 +1,96 @@
+diff --git a/input-capture/src/layer_shell.rs b/input-capture/src/layer_shell.rs
+index dc1d525..7eeaf1b 100644
+--- a/input-capture/src/layer_shell.rs
++++ b/input-capture/src/layer_shell.rs
+@@ -752,6 +752,18 @@ impl Dispatch<WlPointer, ()> for State {
+                 if app.pointer_lock.is_some() {
+                     log::warn!("compositor released mouse");
+                 }
++                // If we were actively capturing, the compositor just took the
++                // pointer away (lock screen, new surface, display change). The
++                // barrier is gone and no further input will arrive, so tell the
++                // service to release instead of waiting for the release-bind
++                // chord that can never be delivered (issues #545, #512).
++                if let Some(pos) = app.focused.as_ref().map(|w| w.pos) {
++                    if app.pointer_lock.is_some() {
++                        log::info!("compositor took the pointer — capture interrupted");
++                        app.pending_events
++                            .push_back((pos, CaptureEvent::Interrupted));
++                    }
++                }
+                 app.ungrab();
+             }
+             wl_pointer::Event::Button {
+diff --git a/input-capture/src/lib.rs b/input-capture/src/lib.rs
+index 6a850b3..1ba7df4 100644
+--- a/input-capture/src/lib.rs
++++ b/input-capture/src/lib.rs
+@@ -41,6 +41,13 @@ pub enum CaptureEvent {
+     Begin,
+     /// input event coming from capture handle
+     Input(Event),
++    /// the compositor took the pointer away from us.
++    ///
++    /// Happens when a lock screen, a new surface or a display reconfiguration
++    /// grabs the seat: the barrier is gone and no further events will arrive,
++    /// so the caller must release the capture instead of waiting for input
++    /// that will never come (issues #545, #512).
++    Interrupted,
+ }
+ 
+ impl Display for CaptureEvent {
+@@ -48,6 +55,7 @@ impl Display for CaptureEvent {
+         match self {
+             CaptureEvent::Begin => write!(f, "begin capture"),
+             CaptureEvent::Input(e) => write!(f, "{e}"),
++            CaptureEvent::Interrupted => write!(f, "capture interrupted"),
+         }
+     }
+ }
+diff --git a/src/capture.rs b/src/capture.rs
+index 9ae1ba1..da35f19 100644
+--- a/src/capture.rs
++++ b/src/capture.rs
+@@ -275,7 +275,17 @@ impl CaptureTask {
+             tokio::select! {
+                 event = capture.next() => match event {
+                     Some(event) => self.handle_capture_event(capture, event?).await?,
+-                    None => return Ok(()),
++                    None => {
++                        // The backend stream ended while we may still be
++                        // capturing — the compositor took the seat away (lock
++                        // screen, session switch) or the backend died. Release
++                        // first so the peer is told to stop, otherwise the
++                        // pointer stays trapped on the other machine until
++                        // lan-mouse is restarted (issue #545).
++                        log::warn!("capture stream ended — releasing before restarting it");
++                        self.release_capture(capture).await?;
++                        return Ok(());
++                    }
+                 },
+                 (handle, event) = self.conn.recv() => {
+                     if let Some(active) = self.active_client {
+@@ -344,6 +354,14 @@ impl CaptureTask {
+             return self.release_capture(capture).await;
+         }
+ 
++        // The compositor took the pointer away: no further input can arrive,
++        // so release rather than waiting for a release-bind that will never be
++        // delivered (issues #545, #512).
++        if event == CaptureEvent::Interrupted {
++            log::warn!("releasing capture: input stream interrupted by the compositor");
++            return self.release_capture(capture).await;
++        }
++
+         if event == CaptureEvent::Begin {
+             self.event_tx
+                 .send(ICaptureEvent::CaptureBegin(handle))
+@@ -374,6 +392,8 @@ impl CaptureTask {
+         let opposite_pos = to_proto_pos(self.get_pos(handle).opposite());
+ 
+         let event = match event {
++            // already handled above (released the capture)
++            CaptureEvent::Interrupted => return Ok(()),
+             CaptureEvent::Begin => ProtoEvent::Enter(opposite_pos),
+             CaptureEvent::Input(e) => match self.state {
+                 // connection not acknowledged, repeat `Enter` event

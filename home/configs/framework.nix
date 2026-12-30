@@ -20,7 +20,8 @@
     clients = [
       {
         position = "left";
-        hostname = "192.168.0.67";
+        hostname = "cubed";
+        ips = [ "192.168.0.21" ];
       }
     ];
   };

@@ -16,6 +16,13 @@
   modules.opencode.enable = true;
   modules.chezmoi.enable = true;
 
+  modules.lan-mouse = {
+    enable = true;
+    authorizedFingerprints = {
+      "20:e7:68:3f:c0:19:6f:c1:dc:df:5c:10:b0:55:8e:95:3a:3b:36:1e:e6:03:07:93:df:5f:03:ad:c8:9b:a8:2e" = "framework";
+    };
+  };
+
   # Desktop basics only: search/navigation for hx, launcher and notifications
   # for niri. Everything else (helix, yazi, ghostty, zen, steam) comes from the
   # shared modules or the OS config.

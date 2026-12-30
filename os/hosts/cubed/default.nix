@@ -33,9 +33,14 @@
   hardware.amdgpu.initrd.enable = true;
   services.xserver.videoDrivers = [ "amdgpu" ];
 
+  # S3 (deep) resume has hung on this host; prefer s2idle for suspend.
+  boot.kernelParams = [ "mem_sleep_default=s2idle" ];
+
   users.users.archie.extraGroups = [ "video" "render" ];
 
   networking.hostName = hostname;
+
+  networking.firewall.allowedUDPPorts = [ 4242 ]; # lan-mouse
 
   environment.systemPackages = with pkgs; [
     home-manager

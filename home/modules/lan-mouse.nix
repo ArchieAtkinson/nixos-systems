@@ -68,6 +68,9 @@ let
     }
     // lib.optionalAttrs (c.hostname != null) { inherit (c) hostname; }
     // lib.optionalAttrs (c.ips != [ ]) { inherit (c) ips; }) cfg.clients;
+  }
+  // lib.optionalAttrs (cfg.authorizedFingerprints != { }) {
+    authorized_fingerprints = cfg.authorizedFingerprints;
   };
 
   configFile = (pkgs.formats.toml { }).generate "lan-mouse-config.toml" settings;
@@ -78,7 +81,11 @@ in
 
     package = mkOption {
       type = types.package;
-      default = inputs.lan-mouse.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      # Upstream fixes for issue #545 (pointer trapped when the compositor takes
+      # it for a lock screen) are not merged yet; apply the proposed patches.
+      default = inputs.lan-mouse.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ../patches/lan-mouse-lockscreen-release.patch ];
+      });
       defaultText = lib.literalExpression "inputs.lan-mouse.packages.\${pkgs.stdenv.hostPlatform.system}.default";
       description = "lan-mouse package to use.";
     };
@@ -93,6 +100,12 @@ in
       type = types.listOf clientType;
       default = [ ];
       description = "Peers the cursor can be sent to.";
+    };
+
+    authorizedFingerprints = mkOption {
+      type = types.attrsOf types.str;
+      default = { };
+      description = "Authorized peer certificate fingerprints (fingerprint -> label).";
     };
   };
 

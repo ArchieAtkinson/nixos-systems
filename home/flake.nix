@@ -22,6 +22,8 @@
     };
 
     lan-mouse.url = "github:feschber/lan-mouse";
+
+    opencode.url = "github:anomalyco/opencode/v2.6.0";
   };
 
   nixConfig = {

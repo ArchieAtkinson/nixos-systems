@@ -66,9 +66,9 @@ in
       networking.extraHosts = "192.168.0.67 cubed";
 
       nix.distributedBuilds = true;
-      # Send every build to the hub; override locally with --max-jobs auto if
-      # cubed is unavailable.
-      nix.settings.max-jobs = 0;
+      # Allow local builds too, so an unreachable hub falls back to building
+      # locally. Use --max-jobs 0 for a remote-only build.
+      nix.settings.max-jobs = "auto";
 
       nix.buildMachines = [
         {
@@ -77,7 +77,7 @@ in
           sshUser = builderUser;
           sshKey = config.sops.secrets.nix_builder_key.path;
           maxJobs = 64;
-          speedFactor = 1;
+          speedFactor = 8;
           supportedFeatures = config.nix.settings.system-features;
         }
       ];
